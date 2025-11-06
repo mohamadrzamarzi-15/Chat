@@ -1,0 +1,462 @@
+/* ==== INLINE STYLE BLOCK #1 (verbatim) ==== */
+
+    :root {
+      --primary-color: #667eea;
+      --secondary-color: #764ba2;
+      --accent-color: #10b981;
+      --premium-gold: #fbbf24;
+      --premium-silver: #e5e7eb;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+      font-family: 'Vazirmatn', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    
+    /* Premium Glass Effect */
+    .premium-glass {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 
+        0 8px 32px rgba(0, 0, 0, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    
+    /* Premium Animations */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(251, 191, 36, 0.6); }
+    }
+    
+    @keyframes slideInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .premium-float {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .premium-glow {
+      animation: glow 2s ease-in-out infinite;
+    }
+    
+    .premium-slide-in {
+      animation: slideInUp 0.6s ease-out;
+    }
+    
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, var(--accent-color), var(--primary-color));
+      border-radius: 10px;
+    }
+    
+    /* Particle Background */
+    .particles-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+    
+    .particle {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      animation: float 6s ease-in-out infinite;
+    }
+    /* مخفی کردن پنل‌ها در موبایل */
+@media (max-width: 768px) {
+  /* مخفی کردن پنل وضعیت آنلاین/آفلاین */
+  .fixed.top-4.right-4 #statusIndicator,
+  .fixed.top-4.right-4 #statsToggle {
+    display: none !important;
+  }
+  
+  /* مخفی کردن پنل آمار و آنالیز */
+  #statsPanel {
+    display: none !important;
+  }
+  
+  /* مخفی کردن دکمه پریمیوم در موبایل */
+  .fixed.top-4.right-4 #premiumToggle {
+    display: none !important;
+  }
+  
+  /* مخفی کردن مودال پریمیوم در موبایل */
+  #premiumModal {
+    display: none !important;
+  }
+}
+
+/* اطمینان از نمایش در دسکتاپ */
+@media (min-width: 769px) {
+  .fixed.top-4.right-4 #statusIndicator,
+  .fixed.top-4.right-4 #statsToggle,
+  .fixed.top-4.right-4 #premiumToggle {
+    display: flex !important;
+  }
+  
+  #premiumModal {
+    display: flex !important;
+  }
+}
+/* تم‌های رنگی */
+.theme-green {
+  --primary-color: #667eea;
+  --secondary-color: #764ba2;
+}
+
+.theme-blue {
+  --primary-color: #4f46e5;
+  --secondary-color: #7c3aed;
+}
+
+.theme-orange {
+  --primary-color: #ea580c;
+  --secondary-color: #dc2626;
+}
+
+.theme-purple {
+  --primary-color: #8b5cf6;
+  --secondary-color: #d946ef;
+}
+
+/* مخفی کردن پنل‌ها در موبایل */
+@media (max-width: 768px) {
+  .fixed.top-4.right-4 #statusIndicator,
+  .fixed.top-4.right-4 #statsToggle,
+  #statsPanel,
+  .fixed.top-4.right-4 #premiumToggle {
+    display: none !important;
+  }
+}
+/* قاب‌بندی پیام‌ها در چت باکس */
+.message-bot {
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 12px 16px;
+  margin: 8px 0;
+  backdrop-filter: blur(10px);
+}
+
+.message-user {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(59, 130, 246, 0.2) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 12px 16px;
+  margin: 8px 0;
+  backdrop-filter: blur(10px);
+}
+/* 🔹 نوار ابزار شناور بالای همه چیز مخصوص موبایل */
+@media (max-width: 768px) {
+
+  /* هر دو نوار بالا را یکی می‌کنیم و روی صفحه می‌گذاریم */
+  .fixed.top-4.left-4,
+  .fixed.top-4.right-4 {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 9999 !important;
+    display: flex !important;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    border-radius: 0 0 12px 12px;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* ادغام دو نوار (چپ و راست) در یک نوار مشترک */
+  .fixed.top-4.right-4 {
+    margin-top: 0 !important;
+  }
+
+  /* دکمه‌ها درون نوار */
+  .fixed.top-4.left-4 button,
+  .fixed.top-4.right-4 button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* پنهان‌سازی اسکرول‌بار برای ظاهر تمیز */
+  .fixed.top-4.left-4::-webkit-scrollbar,
+  .fixed.top-4.right-4::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* برای اینکه محتوا زیر نوار دیده نشود */
+  body {
+    padding-top: 70px !important;
+  }
+}
+@media (max-width: 768px) {
+  .fixed.top-4.left-4,
+  .fixed.top-4.right-4 {
+    display: none !important;
+  }
+  body {
+    padding-top: 70px !important; /* تا نوار روی محتوا نیفتد */
+  }
+}
+/* استایل پس‌زمینه شخصی برای چت باکس */
+#chatbox {
+    background-image: url('https://biaupload.com/do.php?imgf=org-7a2b4afa3c211.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    position: relative;
+}
+
+#chatbox::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(1px);
+    z-index: 0;
+}
+
+#chatbox > * {
+    position: relative;
+    z-index: 1;
+}
+/* پنل‌ها به صورت مودال روی محتوا */
+#historyPanel,
+#toolsPanel, 
+#statsPanel,
+#languagePanel {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    z-index: 10000 !important;
+    max-height: 80vh !important;
+    overflow-y: auto !important;
+    background: rgba(0, 0, 0, 0.9) !important;
+    backdrop-filter: blur(20px) !important;
+    border: 2px solid rgba(255, 255, 255, 0.2) !important;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* برای موبایل */
+@media (max-width: 768px) {
+    #historyPanel,
+    #toolsPanel,
+    #statsPanel,
+    #languagePanel {
+        width: 95% !important;
+        max-width: 95% !important;
+        margin: 0 !important;
+    }
+}
+/* حذف کامل منوی موبایل از دسکتاپ و فعال کردن دکمه‌های اصلی */
+@media (min-width: 769px) {
+    .mobile-toolbar {
+        display: none !important;
+    }
+    
+    /* فعال کردن دکمه‌های اصلی */
+    .fixed.top-4.left-4,
+    .fixed.top-4.right-4 {
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+    }
+    
+    /* فعال کردن پنل‌ها برای دسکتاپ */
+    #historyPanel,
+    #toolsPanel,
+    #statsPanel,
+    #languagePanel {
+        position: fixed !important;
+        top: 50% !important;
+        left: 50% !important;
+        transform: translate(-50%, -50%) !important;
+        z-index: 10000 !important;
+    }
+}
+/* 🔹 رفع تداخل نوار موبایل با پنل‌ها */
+.mobile-toolbar {
+  z-index: 5000 !important; /* پایین‌تر از پنل‌ها */
+}
+
+/* اطمینان از اینکه همه پنل‌ها همیشه بالاتر از نوار هستند */
+#historyPanel,
+#toolsPanel,
+#statsPanel,
+#languagePanel,
+#premiumModal,
+#seedModal,
+#calculatorModal,
+#enchantmentModal,
+#redstoneModal,
+#structureModal,
+#challengeModal {
+  z-index: 99999 !important;
+  position: fixed !important;
+}
+/* 🔹 بهینه‌سازی نمایش پنل‌ها در موبایل (رفع خروج از صفحه) */
+@media (max-width: 768px) {
+  #historyPanel,
+  #toolsPanel,
+  #statsPanel,
+  #languagePanel,
+  #premiumModal,
+  #seedModal,
+  #calculatorModal,
+  #enchantmentModal,
+  #redstoneModal,
+  #structureModal,
+  #challengeModal {
+    width: 95% !important;
+    max-width: 95% !important;
+    height: 90vh !important;        /* ارتفاع تا نزدیک کل صفحه */
+    max-height: 90vh !important;
+    overflow-y: auto !important;     /* اسکرول داخلی برای محتوا */
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    border-radius: 20px !important;
+  }
+
+  /* 🔸 ظاهر نوار اسکرول داخل پنل */
+  #historyPanel::-webkit-scrollbar,
+  #toolsPanel::-webkit-scrollbar,
+  #statsPanel::-webkit-scrollbar,
+  #languagePanel::-webkit-scrollbar,
+  #premiumModal::-webkit-scrollbar,
+  #seedModal::-webkit-scrollbar,
+  #calculatorModal::-webkit-scrollbar,
+  #enchantmentModal::-webkit-scrollbar,
+  #redstoneModal::-webkit-scrollbar,
+  #structureModal::-webkit-scrollbar,
+  #challengeModal::-webkit-scrollbar {
+    width: 6px;
+  }
+  #historyPanel::-webkit-scrollbar-thumb,
+  #toolsPanel::-webkit-scrollbar-thumb,
+  #statsPanel::-webkit-scrollbar-thumb,
+  #languagePanel::-webkit-scrollbar-thumb,
+  #premiumModal::-webkit-scrollbar-thumb,
+  #seedModal::-webkit-scrollbar-thumb,
+  #calculatorModal::-webkit-scrollbar-thumb,
+  #enchantmentModal::-webkit-scrollbar-thumb,
+  #redstoneModal::-webkit-scrollbar-thumb,
+  #structureModal::-webkit-scrollbar-thumb,
+  #challengeModal::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #10b981, #3b82f6);
+    border-radius: 10px;
+  }
+}
+/* ===== 🎨 بهبود طراحی و رابط کاربری ===== */
+
+/* 🔹 کنتراست بالاتر برای متن‌ها */
+body, button, input, textarea {
+  color: rgba(255, 255, 255, 0.95) !important;
+}
+
+/* 🔹 بهبود پس‌زمینه برای پنل‌ها */
+.premium-glass {
+  background: rgba(15, 15, 20, 0.6);
+  backdrop-filter: blur(14px) saturate(120%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* 🔹 انیمیشن‌های نرم‌تر و طبیعی‌تر */
+* {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 🔹 دکمه‌ها با هاور طبیعی‌تر */
+button {
+  transform: translateY(0);
+}
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+/* 🔹 سایه‌های نرم‌تر برای کارت‌ها */
+.premium-card, .chat-message, .panel {
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+}
+
+/* 🔹 رنگ تم‌ها واضح‌تر */
+.theme-green { --theme-color: #10b981; }
+.theme-blue { --theme-color: #3b82f6; }
+.theme-orange { --theme-color: #f59e0b; }
+.theme-purple { --theme-color: #8b5cf6; }
+
+button.theme-green { background: var(--theme-color); }
+button.theme-blue { background: var(--theme-color); }
+button.theme-orange { background: var(--theme-color); }
+button.theme-purple { background: var(--theme-color); }
+
+/* 🔹 حالت تاریک سیستم (auto detect) */
+@media (prefers-color-scheme: dark) {
+  body {
+    background-color: #0d0d10;
+    color: #e2e2e2;
+  }
+  .premium-glass {
+    background: rgba(30, 30, 35, 0.6);
+    border-color: rgba(255, 255, 255, 0.06);
+  }
+}
+
+/* 🔹 اسکرول‌بار زیباتر */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #10b981, #3b82f6);
+  border-radius: 10px;
+}
+  

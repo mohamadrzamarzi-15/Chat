@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ربات ماینکرفت حرفه‌ای | Minecraft Pro Assistant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- [moved-to: styles.css] <style> ... </style> -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 theme-green">
+<!-- Particle Background -->
+<div class="particles-container" id="particlesContainer"></div>
+<!-- 🔹 نوار ابزار ترکیبی مخصوص موبایل -->
+<div class="mobile-toolbar fixed top-0 left-0 right-0 z-[9999] flex gap-2 items-center justify-start px-3 py-2 bg-black/50 backdrop-blur-md border-b border-white/10 overflow-x-auto md:hidden">
+  <button id="themeToggle" class="premium-glass text-white p-3 rounded-2xl"><i class="fas fa-palette"></i></button>
+  <button id="historyToggle" class="premium-glass text-white p-3 rounded-2xl"><i class="fas fa-history"></i></button>
+  <button id="toolsToggle" class="premium-glass text-white p-3 rounded-2xl"><i class="fas fa-tools"></i></button>
+  <button id="languageToggle" class="premium-glass text-white p-3 rounded-2xl"><i class="fas fa-language"></i></button>
+  <button id="statsToggle" class="premium-glass text-white p-3 rounded-2xl"><i class="fas fa-chart-bar"></i></button>
+  <button id="premiumToggle" class="premium-glow bg-gradient-to-r from-yellow-400 to-orange-500 text-white p-3 rounded-2xl"><i class="fas fa-crown"></i></button>
+  <button id="feedbackBtn" class="premium-glass text-white p-3 rounded-2xl"><i class="fas fa-bug"></i></button>
+</div>
+<!-- نوار ابزار حرفه‌ای -->
+<div class="fixed top-4 left-4 z-50 flex gap-2 premium-slide-in">
+  <button id="themeToggle" class="premium-glass text-white p-3 rounded-2xl hover:bg-white/20 transition-all duration-300 transform hover:scale-110 tooltip group" data-tooltip="تغییر تم">
+    <i class="fas fa-palette group-hover:rotate-180 transition-transform"></i>
+  </button>
+  <button id="historyToggle" class="premium-glass text-white p-3 rounded-2xl hover:bg-white/20 transition-all duration-300 transform hover:scale-110 tooltip group" data-tooltip="تاریخچه حرفه‌ای">
+    <i class="fas fa-history group-hover:animate-spin"></i>
+  </button>
+  <button id="toolsToggle" class="premium-glass text-white p-3 rounded-2xl hover:bg-white/20 transition-all duration-300 transform hover:scale-110 tooltip group" data-tooltip="ابزارهای پیشرفته">
+    <i class="fas fa-tools group-hover:rotate-90 transition-transform"></i>
+  </button>
+  <button id="languageToggle" class="premium-glass text-white p-3 rounded-2xl hover:bg-white/20 transition-all duration-300 transform hover:scale-110 tooltip group" data-tooltip="سیستم چند زبانه">
+    <i class="fas fa-language group-hover:bounce"></i>
+  </button>
+</div>
+
+<!-- نوار وضعیت حرفه‌ای -->
+<div class="fixed top-4 right-4 z-50 flex gap-2 premium-slide-in">
+  <div id="statusIndicator" class="premium-glass text-white px-4 py-2 rounded-2xl flex items-center gap-3">
+    <div class="relative">
+      <div class="w-3 h-3 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full animate-pulse"></div>
+      <div class="absolute inset-0 bg-green-400 rounded-full animate-ping"></div>
+    </div>
+    <span class="text-sm font-semibold">آنلاین - حالت حرفه‌ای</span>
+  </div>
+  <button id="statsToggle" class="premium-glass text-white p-3 rounded-2xl hover:bg-white/20 transition-all duration-300 transform hover:scale-110 tooltip group" data-tooltip="آمار پیشرفته">
+    <i class="fas fa-chart-bar group-hover:animate-bounce"></i>
+  </button>
+  <button id="premiumToggle" class="premium-glow bg-gradient-to-r from-yellow-400 to-orange-500 text-white p-3 rounded-2xl hover:from-yellow-500 hover:to-orange-600 transition-all duration-300 transform hover:scale-110 tooltip" data-tooltip="فعال‌سازی حالت پریمیوم">
+    <i class="fas fa-crown"></i>
+  </button>
+</div>
+<!-- پنل تاریخچه پیشرفته -->
+<div id="historyPanel" class="hidden premium-glass rounded-3xl p-6 max-w-md w-full mx-4">
+  <div class="flex justify-between items-center mb-6">
+    <h3 class="text-white font-bold text-xl flex items-center gap-2">
+      <i class="fas fa-history text-cyan-400"></i>
+      تاریخچه حرفه‌ای
+    </h3>
+    <div class="flex gap-2">
+      <button id="exportHistory" class="premium-glass text-emerald-300 hover:text-emerald-100 p-2 rounded-xl transition-all transform hover:scale-110 tooltip" data-tooltip="خروجی حرفه‌ای">
+        <i class="fas fa-file-export"></i>
+      </button>
+      <button id="searchHistory" class="premium-glass text-blue-300 hover:text-blue-100 p-2 rounded-xl transition-all transform hover:scale-110 tooltip" data-tooltip="جستجوی پیشرفته">
+        <i class="fas fa-search"></i>
+      </button>
+      <button id="clearHistory" class="premium-glass text-rose-300 hover:text-rose-100 p-2 rounded-xl transition-all transform hover:scale-110 tooltip" data-tooltip="پاکسازی هوشمند">
+        <i class="fas fa-trash"></i>
+      </button>
+    </div>
+  </div>
+  
+  <div class="space-y-3">
+    <div class="flex gap-2 mb-4">
+      <input type="text" id="historySearch" placeholder="جستجو در تاریخچه..." class="flex-1 premium-glass border-none text-white placeholder-white/50 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+      <button class="premium-glass text-cyan-300 px-4 rounded-xl hover:bg-cyan-500/20 transition-colors">
+        <i class="fas fa-filter"></i>
+      </button>
+    </div>
+    
+    <div id="historyStats" class="premium-glass rounded-xl p-3 text-white text-sm">
+      <div class="flex justify-between items-center">
+        <span>تعداد گفتگو: <span id="totalChats" class="text-cyan-300">0</span></span>
+        <span>کلمات کلیدی: <span id="topKeywords" class="text-emerald-300">-</span></span>
+      </div>
+    </div>
+    
+    <div id="historyList" class="max-h-64 overflow-y-auto space-y-2">
+      <!-- تاریخچه به صورت پویا پر می‌شود -->
+    </div>
+  </div>
+</div>
+<!-- پنل ابزارهای پیشرفته -->
+<div id="toolsPanel" class="hidden premium-glass rounded-3xl p-6 max-w-2xl w-full mx-4">
+  <div class="flex justify-between items-center mb-6">
+    <h3 class="text-white font-bold text-xl flex items-center gap-2">
+      <i class="fas fa-tools text-purple-400"></i>
+      ابزارهای حرفه‌ای ماینکرفت
+    </h3>
+    <div class="flex gap-2">
+      <button class="premium-glass text-purple-300 hover:text-purple-100 p-2 rounded-xl transition-all transform hover:scale-110 tooltip" data-tooltip="مدیریت ابزارها">
+        <i class="fas fa-cog"></i>
+      </button>
+    </div>
+  </div>
+  
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+    <button class="tool-btn premium-glass hover:bg-white/20 text-white p-4 rounded-2xl transition-all duration-300 transform hover:scale-105 hover:-translate-y-1 flex flex-col items-center gap-2 group" data-tool="seed">
+      <i class="fas fa-seedling text-2xl text-emerald-400 group-hover:scale-110 transition-transform"></i>
+      <span class="text-sm font-medium">مولد سید حرفه‌ای</span>
+    </button>
+    
+    <button class="tool-btn premium-glass hover:bg-white/20 text-white p-4 rounded-2xl transition-all duration-300 transform hover:scale-105 hover:-translate-y-1 flex flex-col items-center gap-2 group" data-tool="calculator">
+      <i class="fas fa-calculator text-2xl text-blue-400 group-hover:scale-110 transition-transform"></i>
+      <span class="text-sm font-medium">ماشین حساب مواد</span>
+    </button>
+    
+    <button class="tool-btn premium-glass hover:bg-white/20 text-white p-4 rounded-2xl transition-all duration-300 transform hover:scale-105 hover:-translate-y-1 flex flex-col items-center gap-2 group" data-tool="enchantment">
+      <i class="fas fa-hat-wizard text-2xl text-purple-400 group-hover:scale-110 transition-transform"></i>
+      <span class="text-sm font-medium">سیستم انچنت</span>
+    </button>
+    
+    <button class="tool-btn premium-glass hover:bg-white/20 text-white p-4 rounded-2xl transition-all duration-300 transform hover:scale-105 hover:-translate-y-1 flex flex-col items-center gap-2 group" data-tool="redstone">
+      <i class="fas fa-bolt text-2xl text-red-400 group-hover:scale-110 transition-transform"></i>
+      <span class="text-sm font-medium">مهندسی رددستون</span>
+    </button>
+    
+    <button class="tool-btn premium-glass hover:bg-white/20 text-white p-4 rounded-2xl transition-all duration-300 transform hover:scale-105 hover:-translate-y-1 flex flex-col items-center gap-2 group" data-tool="structure">
+      <i class="fas fa-home text-2xl text-amber-400 group-hover:scale-110 transition-transform"></i>
+      <span class="text-sm font-medium">طراحی ساختار</span>
+    </button>
+    
+    <button class="tool-btn premium-glass hover:bg-white/20 text-white p-4 rounded-2xl transition-all duration-300 transform hover:scale-105 hover:-translate-y-1 flex flex-col items-center gap-2 group" data-tool="challenge">
+      <i class="fas fa-tasks text-2xl text-cyan-400 group-hover:scale-110 transition-transform"></i>
+      <span class="text-sm font-medium">چالش‌های روزانه</span>
+    </button>
+    
+    <button class="tool-btn premium-glass hover:bg-white/20 text-white p-4 rounded-2xl transition-all duration-300 transform hover:scale-105 hover:-translate-y-1 flex flex-col items-center gap-2 group" data-tool="notebook">
+      <i class="fas fa-book text-2xl text-green-400 group-hover:scale-110 transition-transform"></i>
+      <span class="text-sm font-medium">دفترچه یادداشت</span>
+    </button>
+    
+    <button class="tool-btn premium-glass hover:bg-white/20 text-white p-4 rounded-2xl transition-all duration-300 transform hover:scale-105 hover:-translate-y-1 flex flex-col items-center gap-2 group" data-tool="quiz">
+      <i class="fas fa-graduation-cap text-2xl text-indigo-400 group-hover:scale-110 transition-transform"></i>
+      <span class="text-sm font-medium">آزمون حرفه‌ای</span>
+    </button>
+  </div>
+  
+  <div class="mt-6 pt-4 border-t border-white/20">
+    <h4 class="text-white font-semibold mb-3 flex items-center gap-2">
+      <i class="fas fa-rocket text-yellow-400"></i>
+      ابزارهای پیشرفته
+    </h4>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+      <button class="tool-btn premium-glass hover:bg-white/20 text-white p-3 rounded-xl transition-all text-sm flex items-center gap-2 group" data-tool="biomeFinder">
+        <i class="fas fa-tree text-emerald-400"></i>
+        جستجوی بایوم
+      </button>
+      <button class="tool-btn premium-glass hover:bg-white/20 text-white p-3 rounded-xl transition-all text-sm flex items-center gap-2 group" data-tool="mobFarm">
+        <i class="fas fa-ghost text-purple-400"></i>
+        مزرعه ماب
+      </button>
+      <button class="tool-btn premium-glass hover:bg-white/20 text-white p-3 rounded-xl transition-all text-sm flex items-center gap-2 group" data-tool="trading">
+        <i class="fas fa-coins text-yellow-400"></i>
+        بهینه‌سازی معاملات
+      </button>
+      <button class="tool-btn premium-glass hover:bg-white/20 text-white p-3 rounded-xl transition-all text-sm flex items-center gap-2 group" data-tool="achievements">
+        <i class="fas fa-trophy text-amber-400"></i>
+        پیگیری دستاوردها
+      </button>
+    </div>
+  </div>
+</div>
+<!-- پنل آمار پیشرفته -->
+<div id="statsPanel" class="hidden premium-glass rounded-3xl p-6 max-w-md w-full mx-4">
+  <div class="flex justify-between items-center mb-6">
+    <h3 class="text-white font-bold text-xl flex items-center gap-2">
+      <i class="fas fa-chart-bar text-green-400"></i>
+      آمار و آنالیز پیشرفته
+    </h3>
+    <button class="premium-glass text-green-300 hover:text-green-100 p-2 rounded-xl transition-all transform hover:scale-110">
+      <i class="fas fa-sync-alt"></i>
+    </button>
+  </div>
+  
+  <div id="statsContent" class="space-y-4">
+    <!-- آمار به صورت پویا پر می‌شود -->
+  </div>
+</div>
+
+<!-- پنل زبان پیشرفته -->
+<div id="languagePanel" class="hidden premium-glass rounded-3xl p-6 max-w-sm w-full mx-4">
+  <div class="flex justify-between items-center mb-6">
+    <h3 class="text-white font-bold text-xl flex items-center gap-2">
+      <i class="fas fa-language text-blue-400"></i>
+      سیستم چند زبانه
+    </h3>
+  </div>
+  
+  <div class="space-y-3">
+    <button class="language-btn w-full text-right p-4 rounded-2xl premium-glass hover:bg-white/20 transition-all duration-300 transform hover:scale-105 flex items-center justify-between group" data-lang="fa">
+      <span class="flex items-center gap-3">
+        <span class="text-2xl">🇮🇷</span>
+        <span class="font-semibold">فارسی</span>
+      </span>
+      <i class="fas fa-check text-green-400 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+    </button>
+    
+    <button class="language-btn w-full text-right p-4 rounded-2xl premium-glass hover:bg-white/20 transition-all duration-300 transform hover:scale-105 flex items-center justify-between group" data-lang="en">
+      <span class="flex items-center gap-3">
+        <span class="text-2xl">🇺🇸</span>
+        <span class="font-semibold">English</span>
+      </span>
+      <i class="fas fa-check text-green-400 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+    </button>
+    
+    <button class="language-btn w-full text-right p-4 rounded-2xl premium-glass hover:bg-white/20 transition-all duration-300 transform hover:scale-105 flex items-center justify-between group" data-lang="ar">
+      <span class="flex items-center gap-3">
+        <span class="text-2xl">🇸🇦</span>
+        <span class="font-semibold">العربية</span>
+      </span>
+      <i class="fas fa-check text-green-400 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+    </button>
+  </div>
+  
+  <div class="mt-6 pt-4 border-t border-white/20">
+    <h4 class="text-white font-semibold mb-3">تنظیمات پیشرفته</h4>
+    <div class="space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="text-white text-sm">ترجمه خودکار</span>
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input type="checkbox" class="sr-only peer" checked>
+          <div class="w-11 h-6 bg-gray-700 peer-focus:ring-4 peer-focus:ring-blue-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+        </label>
+      </div>
+      
+      <div class="flex items-center justify-between">
+        <span class="text-white text-sm">تشخیص خودکار زبان</span>
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input type="checkbox" class="sr-only peer" checked>
+          <div class="w-11 h-6 bg-gray-700 peer-focus:ring-4 peer-focus:ring-blue-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- کانتینر اصلی چت - طراحی لوکس -->
+<div class="w-full max-w-4xl premium-glass rounded-3xl shadow-2xl overflow-hidden premium-slide-in relative">
+  <!-- هدر حرفه‌ای -->
+  <div class="p-6 text-center border-b border-white/20 relative overflow-hidden">
+    <!-- Background Pattern -->
+    <div class="absolute inset-0 opacity-5">
+      <div class="absolute inset-0 bg-gradient-to-r from-cyan-500 to-purple-500"></div>
+    </div>
+    
+    <div class="relative z-10">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-4">
+          <div class="flex gap-1">
+            <button class="theme-color bg-gradient-to-r from-green-500 to-emerald-600 w-8 h-8 rounded-full border-2 border-white shadow-lg transform hover:scale-110 transition-transform" data-theme="green"></button>
+            <button class="theme-color bg-gradient-to-r from-blue-500 to-cyan-600 w-8 h-8 rounded-full border-2 border-transparent shadow-lg transform hover:scale-110 transition-transform" data-theme="blue"></button>
+            <button class="theme-color bg-gradient-to-r from-orange-500 to-pink-600 w-8 h-8 rounded-full border-2 border-transparent shadow-lg transform hover:scale-110 transition-transform" data-theme="orange"></button>
+            <button class="theme-color bg-gradient-to-r from-purple-500 to-indigo-600 w-8 h-8 rounded-full border-2 border-transparent shadow-lg transform hover:scale-110 transition-transform" data-theme="purple"></button>
+          </div>
+        </div>
+        
+        <div class="flex gap-2">
+          <button id="fontSizeDown" class="premium-glass text-white/70 hover:text-white p-2 rounded-xl transition-all transform hover:scale-110 tooltip" data-tooltip="کوچک‌کردن فونت">
+            <i class="fas fa-font text-xs"></i>
+            <i class="fas fa-minus text-xs"></i>
+          </button>
+          <button id="fontSizeUp" class="premium-glass text-white/70 hover:text-white p-2 rounded-xl transition-all transform hover:scale-110 tooltip" data-tooltip="بزرگ‌کردن فونت">
+            <i class="fas fa-font text-xs"></i>
+            <i class="fas fa-plus text-xs"></i>
+          </button>
+          <button id="feedbackBtn" class="premium-glass text-white/70 hover:text-white p-2 rounded-xl transition-all transform hover:scale-110 tooltip" data-tooltip="سیستم بازخورد">
+            <i class="fas fa-comment-dots"></i>
+          </button>
+          <button id="settingsBtn" class="premium-glass text-white/70 hover:text-white p-2 rounded-xl transition-all transform hover:scale-110 tooltip" data-tooltip="تنظیمات پیشرفته">
+            <i class="fas fa-cog"></i>
+          </button>
+        </div>
+      </div>
+      
+      <div class="flex items-center justify-center gap-4 mb-2">
+        <div class="premium-float">
+          <i class="fas fa-robot text-4xl text-cyan-400"></i>
+        </div>
+        <div>
+          <h1 class="text-4xl font-bold text-white mb-2 bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
+            ربات ماینکرفت حرفه‌ای
+          </h1>
+          <p class="text-cyan-300 font-semibold flex items-center justify-center gap-2">
+            <i class="fas fa-star text-yellow-400"></i>
+            دستیار هوشمند با ۵۰۰+ نکته پیشرفته
+            <i class="fas fa-star text-yellow-400"></i>
+          </p>
+        </div>
+      </div>
+      
+      <!-- Status Bar -->
+      <div class="flex items-center justify-center gap-6 mt-4 text-sm">
+        <div class="flex items-center gap-2 text-emerald-300">
+          <i class="fas fa-shield-alt"></i>
+          <span>حالت امن فعال</span>
+        </div>
+        <div class="flex items-center gap-2 text-blue-300">
+          <i class="fas fa-bolt"></i>
+          <span>پردازش سریع</span>
+        </div>
+        <div class="flex items-center gap-2 text-purple-300">
+          <i class="fas fa-brain"></i>
+          <span>هوش مصنوعی پیشرفته</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نشانگر تایپ پیشرفته -->
+  <div id="typingIndicator" class="hidden p-4">
+    <div class="flex items-center gap-3">
+      <div class="premium-glass p-3 rounded-2xl">
+        <div class="typing-indicator flex items-center gap-2">
+          <div class="flex gap-1">
+            <div class="typing-dot w-2 h-2 bg-gradient-to-r from-cyan-400 to-purple-400 rounded-full animate-bounce"></div>
+            <div class="typing-dot w-2 h-2 bg-gradient-to-r from-cyan-400 to-purple-400 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+            <div class="typing-dot w-2 h-2 bg-gradient-to-r from-cyan-400 to-purple-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+          </div>
+          <span class="text-white text-sm font-medium">در حال پردازش پیشرفته...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- چت باکس پیشرفته -->
+  <div id="chatbox" class="h-96 overflow-y-auto p-4 space-y-4 bg-gradient-to-b from-white/5 to-transparent"></div>
+  <!-- پاسخ‌های سریع حرفه‌ای -->
+  <div id="quickReplies" class="px-4 pb-3 border-b border-white/20">
+    <div class="flex flex-wrap gap-2 justify-center">
+      <button class="quick-reply-btn premium-glass border border-cyan-500/30 text-white px-4 py-2 rounded-2xl text-sm hover:bg-cyan-500/20 transition-all duration-300 transform hover:scale-105 hover:-translate-y-1 flex items-center gap-2 group" data-question="چگونه الماس پیدا کنم؟">
+        <i class="fas fa-gem text-cyan-400 group-hover:rotate-180 transition-transform"></i>
+        💎 پیدا کردن الماس
+      </button>
+      <button class="quick-reply-btn premium-glass border border-purple-500/30 text-white px-4 py-2 rounded-2xl text-sm hover:bg-purple-500/20 transition-all duration-300 transform hover:scale-105 hover:-translate-y-1 flex items-center gap-2 group" data-question="چگونه انچنت کنم؟">
+        <i class="fas fa-hat-wizard text-purple-400 group-hover:animate-bounce"></i>
+        ✨ راهنمای انچنت
+      </button>
+      <button class="quick-reply-btn premium-glass border border-emerald-500/30 text-white px-4 py-2 rounded-2xl text-sm hover:bg-emerald-500/20 transition-all duration-300 transform hover:scale-105 hover:-translate-y-1 flex items-center gap-2 group" data-question="بهترین مزرعه اتوماتیک چیست؟">
+        <i class="fas fa-tractor text-emerald-400 group-hover:rotate-90 transition-transform"></i>
+        🚜 مزرعه اتوماتیک
+      </button>
+      <button class="quick-reply-btn premium-glass border border-orange-500/30 text-white px-4 py-2 rounded-2xl text-sm hover:bg-orange-500/20 transition-all duration-300 transform hover:scale-105 hover:-translate-y-1 flex items-center gap-2 group" data-question="چگونه به nether بروم؟">
+        <i class="fas fa-fire text-orange-400 group-hover:animate-pulse"></i>
+        🔥 ورود به ندر
+      </button>
+    </div>
+  </div>
+
+  <!-- فیلد ورودی پیشرفته -->
+  <div class="p-4">
+    <div class="flex gap-3">
+      <div class="flex-1 relative">
+        <input 
+          id="messageInput"
+          type="text" 
+          placeholder="سوال پیشرفته خود را بپرسید..."
+          class="w-full premium-glass border-2 border-cyan-500/30 rounded-2xl px-5 py-4 text-white placeholder-cyan-200 focus:outline-none focus:border-cyan-400 focus:ring-4 focus:ring-cyan-400/20 transition-all duration-300"
+        >
+        <div class="absolute left-3 top-1/2 transform -translate-y-1/2">
+          <i class="fas fa-search text-cyan-400/60"></i>
+        </div>
+      </div>
+      <button 
+        id="sendButton"
+        class="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white px-8 py-4 rounded-2xl font-semibold transition-all duration-300 transform hover:scale-105 hover:shadow-2xl flex items-center gap-2 group"
+      >
+        <span>ارسال پیشرفته</span>
+        <i class="fas fa-paper-plane group-hover:translate-x-1 transition-transform"></i>
+      </button>
+    </div>
+    
+    <!-- ویژگی‌های سریع -->
+    <div class="flex flex-wrap gap-2 mt-3 justify-center">
+      <button class="text-xs premium-glass text-white/70 hover:text-white px-3 py-1 rounded-full transition-all hover:bg-white/10" data-question="راهنمای مبارزه با اندر دراگون">
+        <i class="fas fa-dragon text-red-400 mr-1"></i>
+        مبارزه با اندر دراگون
+      </button>
+      <button class="text-xs premium-glass text-white/70 hover:text-white px-3 py-1 rounded-full transition-all hover:bg-white/10" data-question="ساخت قلعه پیشرفته">
+        <i class="fas fa-chess-rook text-amber-400 mr-1"></i>
+        طراحی قلعه
+      </button>
+      <button class="text-xs premium-glass text-white/70 hover:text-white px-3 py-1 rounded-full transition-all hover:bg-white/10" data-question="بهترین انچنت برای شمشیر">
+        <i class="fas fa-sword text-gray-300 mr-1"></i>
+        انچنت شمشیر
+      </button>
+      <button class="text-xs premium-glass text-white/70 hover:text-white px-3 py-1 rounded-full transition-all hover:bg-white/10" data-question="ساخت فارم اتوماتیک">
+        <i class="fas fa-robot text-green-400 mr-1"></i>
+        فارم هوشمند
+      </button>
+    </div>
+  </div>
+</div>
+<!-- مودال مولد سید حرفه‌ای -->
+<div id="seedModal" class="fixed inset-0 bg-black/60 backdrop-blur-xl hidden z-50 flex items-center justify-center p-4">
+  <div class="premium-glass rounded-3xl p-6 max-w-md w-full border border-cyan-500/30 premium-slide-in">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-white font-bold text-xl flex items-center gap-3">
+        <i class="fas fa-dice text-purple-400 premium-float"></i>
+        مولد سید حرفه‌ای
+      </h3>
+      <button class="premium-glass text-white/70 hover:text-white p-2 rounded-xl transition-all transform hover:scale-110 close-modal">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="space-y-6">
+      <div class="text-center">
+        <div class="premium-glass p-4 rounded-2xl mb-4">
+          <div id="generatedSeed" class="text-2xl font-mono font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent direction-ltr text-center"></div>
+          <div class="text-white/60 text-sm mt-2">سید تصادفی تولید شده</div>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <button id="generateSeed" class="premium-glass bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white px-4 py-3 rounded-2xl transition-all transform hover:scale-105 flex items-center justify-center gap-2">
+            <i class="fas fa-sync-alt"></i>
+            تولید سید جدید
+          </button>
+          <button id="copySeed" class="premium-glass bg-gradient-to-r from-blue-500 to-cyan-600 hover:from-blue-600 hover:to-cyan-700 text-white px-4 py-3 rounded-2xl transition-all transform hover:scale-105 flex items-center justify-center gap-2">
+            <i class="fas fa-copy"></i>
+            کپی سید
+          </button>
+        </div>
+      </div>
+      
+      <div class="premium-glass p-4 rounded-2xl">
+        <h4 class="text-white font-semibold mb-3 flex items-center gap-2">
+          <i class="fas fa-sliders-h text-cyan-400"></i>
+          تنظیمات پیشرفته سید
+        </h4>
+        <div class="space-y-3">
+          <div>
+            <label class="text-white text-sm block mb-2">نوع سید:</label>
+            <select class="w-full premium-glass border-none text-white rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+              <option value="random">تصادفی کامل</option>
+              <option value="biome">متمرکز بر بایوم</option>
+              <option value="structure">متمرکز بر ساختار</option>
+              <option value="village">متمرکز بر روستا</option>
+            </select>
+          </div>
+          
+          <div>
+            <label class="text-white text-sm block mb-2">سختی جهان:</label>
+            <div class="flex gap-2">
+              <button class="flex-1 premium-glass text-white py-2 rounded-xl hover:bg-white/20 transition-colors text-sm">آسان</button>
+              <button class="flex-1 premium-glass bg-cyan-500/20 text-cyan-300 py-2 rounded-xl transition-colors text-sm">متوسط</button>
+              <button class="flex-1 premium-glass text-white py-2 rounded-xl hover:bg-white/20 transition-colors text-sm">سخت</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="premium-glass p-4 rounded-2xl">
+        <h4 class="text-white font-semibold mb-2">📊 آنالیز سید</h4>
+        <div class="text-white/70 text-sm space-y-1">
+          <div class="flex justify-between">
+            <span>احتمال الماس:</span>
+            <span class="text-cyan-300">بالا</span>
+          </div>
+          <div class="flex justify-between">
+            <span>ساختارهای نزدیک:</span>
+            <span class="text-emerald-300">3 مورد</span>
+          </div>
+          <div class="flex justify-between">
+            <span>مناسب برای:</span>
+            <span class="text-amber-300">ساخت پایگاه</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- مودال ماشین حساب مواد پیشرفته -->
+<div id="calculatorModal" class="fixed inset-0 bg-black/60 backdrop-blur-xl hidden z-50 flex items-center justify-center p-4">
+  <div class="premium-glass rounded-3xl p-6 max-w-md w-full border border-emerald-500/30 premium-slide-in">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-white font-bold text-xl flex items-center gap-3">
+        <i class="fas fa-calculator text-emerald-400"></i>
+        ماشین حساب مواد پیشرفته
+      </h3>
+      <button class="premium-glass text-white/70 hover:text-white p-2 rounded-xl transition-all transform hover:scale-110 close-modal">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="space-y-4">
+      <div>
+        <label class="text-white text-sm font-semibold block mb-3">انتخاب مواد اولیه:</label>
+        <select id="materialSelect" class="w-full premium-glass border-2 border-emerald-500/30 text-white rounded-2xl px-4 py-3 focus:outline-none focus:border-emerald-400 focus:ring-4 focus:ring-emerald-400/20 transition-all">
+          <option value="wood">🪵 چوب و الوار</option>
+          <option value="stone">🪨 سنگ و مشتقات</option>
+          <option value="iron">⛓️ آهن و فولاد</option>
+          <option value="gold">💰 طلا و زیورآلات</option>
+          <option value="diamond">💎 الماس و ابزار</option>
+          <option value="netherite">🔥 ندرایت و تجهیزات</option>
+        </select>
+      </div>
+      
+      <div>
+        <label class="text-white text-sm font-semibold block mb-3">تعداد مورد نیاز:</label>
+        <div class="flex gap-2">
+          <button class="premium-glass text-white p-3 rounded-xl hover:bg-white/20 transition-colors" onclick="changeMaterialCount(-1)">
+            <i class="fas fa-minus"></i>
+          </button>
+          <input type="number" id="materialCount" class="flex-1 premium-glass border-2 border-emerald-500/30 text-white rounded-2xl px-4 text-center font-bold text-lg focus:outline-none focus:border-emerald-400" value="1" min="1" max="999">
+          <button class="premium-glass text-white p-3 rounded-xl hover:bg-white/20 transition-colors" onclick="changeMaterialCount(1)">
+            <i class="fas fa-plus"></i>
+          </button>
+        </div>
+      </div>
+      
+      <div id="calculatorResult" class="premium-glass p-4 rounded-2xl border border-emerald-500/20">
+        <!-- نتیجه محاسبات -->
+      </div>
+      
+      <div class="grid grid-cols-2 gap-3">
+        <button class="premium-glass bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white py-3 rounded-2xl transition-all transform hover:scale-105 flex items-center justify-center gap-2">
+          <i class="fas fa-calculator"></i>
+          محاسبه
+        </button>
+        <button class="premium-glass bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white py-3 rounded-2xl transition-all transform hover:scale-105 flex items-center justify-center gap-2">
+          <i class="fas fa-redo"></i>
+          بازنشانی
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- مودال سیستم انچنت پیشرفته -->
+<div id="enchantmentModal" class="fixed inset-0 bg-black/60 backdrop-blur-xl hidden z-50 flex items-center justify-center p-4">
+  <div class="premium-glass rounded-3xl p-6 max-w-2xl w-full border border-purple-500/30 premium-slide-in">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-white font-bold text-xl flex items-center gap-3">
+        <i class="fas fa-hat-wizard text-purple-400 premium-float"></i>
+        سیستم انچنت پیشرفته
+      </h3>
+      <button class="premium-glass text-white/70 hover:text-white p-2 rounded-xl transition-all transform hover:scale-110 close-modal">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="space-y-4">
+        <div>
+          <label class="text-white text-sm font-semibold block mb-3">وسیله مورد نظر:</label>
+          <select id="enchantItem" class="w-full premium-glass border-2 border-purple-500/30 text-white rounded-2xl px-4 py-3 focus:outline-none focus:border-purple-400 focus:ring-4 focus:ring-purple-400/20 transition-all">
+            <option value="sword">⚔️ شمشیر</option>
+            <option value="pickaxe">⛏️ پیکاکس</option>
+            <option value="axe">🪓 تبر</option>
+            <option value="shovel">🧹 بیل</option>
+            <option value="bow">🏹 کمان</option>
+            <option value="armor">🛡️ زره</option>
+            <option value="fishing_rod">🎣 قلاب ماهیگیری</option>
+          </select>
+        </div>
+        
+        <div>
+          <label class="text-white text-sm font-semibold block mb-3">سطح انچنت مورد نظر: <span id="enchantLevelValue" class="text-purple-300">سطح 30</span></label>
+          <input type="range" id="enchantLevel" class="w-full h-3 bg-purple-500/20 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-gradient-to-r [&::-webkit-slider-thumb]:from-purple-400 [&::-webkit-slider-thumb]:to-pink-400" min="1" max="30" value="30">
+          <div class="flex justify-between text-white/60 text-xs mt-1">
+            <span>سطح 1</span>
+            <span>سطح 30</span>
+          </div>
+        </div>
+        
+        <div>
+          <label class="text-white text-sm font-semibold block mb-3">تعداد کتابخانه‌ها: <span id="bookshelfCountValue" class="text-purple-300">15 کتابخانه</span></label>
+          <input type="range" id="bookshelfCount" class="w-full h-3 bg-purple-500/20 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-gradient-to-r [&::-webkit-slider-thumb]:from-purple-400 [&::-webkit-slider-thumb]:to-pink-400" min="0" max="15" value="15">
+          <div class="flex justify-between text-white/60 text-xs mt-1">
+            <span>0 کتابخانه</span>
+            <span>15 کتابخانه</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="space-y-4">
+        <div id="enchantmentResult" class="premium-glass p-4 rounded-2xl border border-purple-500/20 h-48 overflow-y-auto">
+          <!-- نتیجه انچنت -->
+        </div>
+        
+        <div class="premium-glass p-4 rounded-2xl border border-purple-500/20">
+          <h4 class="text-white font-semibold mb-2 flex items-center gap-2">
+            <i class="fas fa-lightbulb text-yellow-400"></i>
+            نکات انچنت
+          </h4>
+          <ul class="text-white/70 text-sm space-y-1">
+            <li>• کتابخانه‌ها باید ۱ بلوک با میز انچنت فاصله داشته باشند</li>
+            <li>• سطح ۳۰ نیاز به ۱۵ کتابخانه دارد</li>
+            <li>• لاپیس لازولی برای انچنت ضروری است</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    
+    <div class="mt-6 grid grid-cols-2 gap-3">
+      <button class="premium-glass bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white py-3 rounded-2xl transition-all transform hover:scale-105 flex items-center justify-center gap-2">
+        <i class="fas fa-calculator"></i>
+        محاسبه انچنت
+      </button>
+      <button class="premium-glass bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white py-3 rounded-2xl transition-all transform hover:scale-105 flex items-center justify-center gap-2">
+        <i class="fas fa-history"></i>
+        تاریخچه انچنت
+      </button>
+    </div>
+  </div>
+</div>
+<!-- مودال مهندسی رددستون پیشرفته -->
+<div id="redstoneModal" class="fixed inset-0 bg-black/60 backdrop-blur-xl hidden z-50 flex items-center justify-center p-4">
+  <div class="premium-glass rounded-3xl p-6 max-w-4xl w-full border border-red-500/30 premium-slide-in">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-white font-bold text-xl flex items-center gap-3">
+        <i class="fas fa-bolt text-red-400 premium-float"></i>
+        مهندسی رددستون پیشرفته
+      </h3>
+      <button class="premium-glass text-white/70 hover:text-white p-2 rounded-xl transition-all transform hover:scale-110 close-modal">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+      <!-- ماشین حساب رددستون -->
+      <div class="space-y-4">
+        <div class="premium-glass p-4 rounded-2xl border border-red-500/20">
+          <h4 class="text-red-300 font-bold mb-4 flex items-center gap-2">
+            <i class="fas fa-calculator"></i>
+            ماشین حساب رددستون
+          </h4>
+          
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div>
+              <label class="text-white text-sm block mb-2">تعداد بلوک:</label>
+              <div class="flex gap-2">
+                <button class="premium-glass text-white p-2 rounded-lg hover:bg-white/20" onclick="changeRedstoneBlocks(-1)">
+                  <i class="fas fa-minus"></i>
+                </button>
+                <input type="number" id="redstoneBlocks" class="flex-1 premium-glass text-white rounded-lg px-3 text-center" value="10" min="1">
+                <button class="premium-glass text-white p-2 rounded-lg hover:bg-white/20" onclick="changeRedstoneBlocks(1)">
+                  <i class="fas fa-plus"></i>
+                </button>
+              </div>
+            </div>
+            
+            <div>
+              <label class="text-white text-sm block mb-2">نوع مدار:</label>
+              <select id="circuitType" class="w-full premium-glass text-white rounded-lg px-3 py-2 text-sm">
+                <option value="simple">مدار ساده</option>
+                <option value="repeater">مدار ریپیتر</option>
+                <option value="comparator">مدار کامپراتور</option>
+                <option value="piston">مدار پیستون</option>
+              </select>
+            </div>
+          </div>
+          
+          <button id="calculateRedstone" class="w-full premium-glass bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white py-3 rounded-xl transition-all transform hover:scale-105">
+            محاسبه مواد مورد نیاز
+          </button>
+          
+          <div id="redstoneResult" class="mt-4 premium-glass p-3 rounded-lg text-white text-sm hidden">
+            <!-- نتیجه محاسبات -->
+          </div>
+        </div>
+        
+        <!-- مدارهای پیشرفته -->
+        <div class="premium-glass p-4 rounded-2xl border border-red-500/20">
+          <h4 class="text-red-300 font-bold mb-3">⚡ مدارهای پیشرفته</h4>
+          <div class="grid grid-cols-2 gap-2">
+            <button class="premium-glass text-white p-2 rounded-lg hover:bg-red-500/20 transition-colors text-xs text-center">
+              درب اتوماتیک
+            </button>
+            <button class="premium-glass text-white p-2 rounded-lg hover:bg-red-500/20 transition-colors text-xs text-center">
+              مزرعه اتوماتیک
+            </button>
+            <button class="premium-glass text-white p-2 rounded-lg hover:bg-red-500/20 transition-colors text-xs text-center">
+              سیستم سورتینگ
+            </button>
+            <button class="premium-glass text-white p-2 rounded-lg hover:bg-red-500/20 transition-colors text-xs text-center">
+              تله مخفی
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- راهنمای کامپوننت‌ها -->
+      <div class="space-y-4">
+        <div class="premium-glass p-4 rounded-2xl border border-red-500/20">
+          <h4 class="text-red-300 font-bold mb-3">🔧 کامپوننت‌های رددستون</h4>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between p-2 rounded-lg hover:bg-red-500/10 transition-colors">
+              <div class="flex items-center gap-2">
+                <i class="fas fa-fire text-red-400"></i>
+                <span class="text-white text-sm">Redstone Torch</span>
+              </div>
+              <span class="text-red-300 text-xs">منبع انرژی</span>
+            </div>
+            
+            <div class="flex items-center justify-between p-2 rounded-lg hover:bg-red-500/10 transition-colors">
+              <div class="flex items-center gap-2">
+                <i class="fas fa-redo text-orange-400"></i>
+                <span class="text-white text-sm">Repeater</span>
+              </div>
+              <span class="text-red-300 text-xs">تقویت سیگنال</span>
+            </div>
+            
+            <div class="flex items-center justify-between p-2 rounded-lg hover:bg-red-500/10 transition-colors">
+              <div class="flex items-center gap-2">
+                <i class="fas fa-balance-scale text-yellow-400"></i>
+                <span class="text-white text-sm">Comparator</span>
+              </div>
+              <span class="text-red-300 text-xs">مقایسه کننده</span>
+            </div>
+            
+            <div class="flex items-center justify-between p-2 rounded-lg hover:bg-red-500/10 transition-colors">
+              <div class="flex items-center gap-2">
+                <i class="fas fa-piston-arrow text-green-400"></i>
+                <span class="text-white text-sm">Piston</span>
+              </div>
+              <span class="text-red-300 text-xs">حرکت بلوک‌ها</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- نکات فنی -->
+        <div class="premium-glass p-4 rounded-2xl border border-red-500/20">
+          <h4 class="text-red-300 font-bold mb-3">💡 نکات فنی رددستون</h4>
+          <ul class="text-white/70 text-sm space-y-2">
+            <li class="flex items-start gap-2">
+              <i class="fas fa-check text-green-400 mt-1"></i>
+              <span>سیگنال رددستون تا ۱۵ بلوک منتقل می‌شود</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i class="fas fa-check text-green-400 mt-1"></i>
+              <span>ریپیتر می‌تواند سیگنال را تقویت و تاخیر ایجاد کند</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i class="fas fa-check text-green-400 mt-1"></i>
+              <span>کامپراتور برای مقایسه و اندازه‌گیری استفاده می‌شود</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- مودال طراحی ساختار پیشرفته -->
+<div id="structureModal" class="fixed inset-0 bg-black/60 backdrop-blur-xl hidden z-50 flex items-center justify-center p-4">
+  <div class="premium-glass rounded-3xl p-6 max-w-4xl w-full border border-amber-500/30 premium-slide-in">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-white font-bold text-xl flex items-center gap-3">
+        <i class="fas fa-home text-amber-400 premium-float"></i>
+        طراحی ساختار پیشرفته
+      </h3>
+      <button class="premium-glass text-white/70 hover:text-white p-2 rounded-xl transition-all transform hover:scale-110 close-modal">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- انتخاب نوع ساختار -->
+      <div class="space-y-4">
+        <div>
+          <label class="text-white text-sm font-semibold block mb-3">نوع ساختار:</label>
+          <select id="structureType" class="w-full premium-glass border-2 border-amber-500/30 text-white rounded-2xl px-4 py-3 focus:outline-none focus:border-amber-400">
+            <option value="house">🏠 خانه مدرن</option>
+            <option value="castle">🏰 قلعه قرون وسطایی</option>
+            <option value="farm">🚜 مزرعه اتوماتیک</option>
+            <option value="tower">🗼 برج دیدبانی</option>
+            <option value="bridge">🌉 پل مدرن</option>
+            <option value="redstone_machine">⚙️ کارخانه رددستون</option>
+          </select>
+        </div>
+        
+        <div id="structureOptions" class="space-y-3">
+          <!-- گزینه‌های پویا -->
+        </div>
+        
+        <button id="generateStructure" class="w-full premium-glass bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white py-3 rounded-2xl transition-all transform hover:scale-105 font-semibold">
+          <i class="fas fa-magic mr-2"></i>
+          تولید طرح ساختار
+        </button>
+      </div>
+      
+      <!-- پیش‌نمایش ساختار -->
+      <div class="lg:col-span-2">
+        <div class="premium-glass p-4 rounded-2xl border border-amber-500/20 h-64 flex items-center justify-center">
+          <div class="text-center text-white/50">
+            <i class="fas fa-cube text-4xl mb-2"></i>
+            <p>پیش‌نمایش ساختار در اینجا نمایش داده می‌شود</p>
+          </div>
+        </div>
+        
+        <div id="structureResult" class="premium-glass p-4 rounded-2xl border border-amber-500/20 mt-4 hidden">
+          <!-- نتیجه تولید ساختار -->
+        </div>
+        
+        <!-- آمار ساختار -->
+        <div class="grid grid-cols-3 gap-3 mt-4">
+          <div class="premium-glass p-3 rounded-xl text-center">
+            <div class="text-amber-300 font-bold text-lg" id="structureTime">۱۵m</div>
+            <div class="text-white/60 text-xs">زمان ساخت</div>
+          </div>
+          <div class="premium-glass p-3 rounded-xl text-center">
+            <div class="text-amber-300 font-bold text-lg" id="structureCost">۱۲۰۰</div>
+            <div class="text-white/60 text-xs">هزینه مواد</div>
+          </div>
+          <div class="premium-glass p-3 rounded-xl text-center">
+            <div class="text-amber-300 font-bold text-lg" id="structureDifficulty">متوسط</div>
+            <div class="text-white/60 text-xs">سختی ساخت</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- گالری ساختارها -->
+    <div class="mt-6">
+      <h4 class="text-white font-semibold mb-3 flex items-center gap-2">
+        <i class="fas fa-images text-amber-400"></i>
+        گالری ساختارهای محبوب
+      </h4>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="premium-glass p-3 rounded-xl text-center cursor-pointer hover:bg-amber-500/20 transition-colors group">
+          <i class="fas fa-tree-house text-2xl text-amber-300 mb-2 group-hover:scale-110 transition-transform"></i>
+          <div class="text-white text-sm">خانه جنگلی</div>
+        </div>
+        <div class="premium-glass p-3 rounded-xl text-center cursor-pointer hover:bg-amber-500/20 transition-colors group">
+          <i class="fas fa-water text-2xl text-blue-300 mb-2 group-hover:scale-110 transition-transform"></i>
+          <div class="text-white text-sm">ویلای ساحلی</div>
+        </div>
+        <div class="premium-glass p-3 rounded-xl text-center cursor-pointer hover:bg-amber-500/20 transition-colors group">
+          <i class="fas fa-mountain text-2xl text-gray-300 mb-2 group-hover:scale-110 transition-transform"></i>
+          <div class="text-white text-sm">قلعه کوهستانی</div>
+        </div>
+        <div class="premium-glass p-3 rounded-xl text-center cursor-pointer hover:bg-amber-500/20 transition-colors group">
+          <i class="fas fa-igloo text-2xl text-cyan-300 mb-2 group-hover:scale-110 transition-transform"></i>
+          <div class="text-white text-sm">خانه برفی</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- مودال چالش‌های روزانه پیشرفته -->
+<div id="challengeModal" class="fixed inset-0 bg-black/60 backdrop-blur-xl hidden z-50 flex items-center justify-center p-4">
+  <div class="premium-glass rounded-3xl p-6 max-w-md w-full border border-cyan-500/30 premium-slide-in">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-white font-bold text-xl flex items-center gap-3">
+        <i class="fas fa-tasks text-cyan-400 premium-float"></i>
+        چالش‌های روزانه پیشرفته
+      </h3>
+      <button class="premium-glass text-white/70 hover:text-white p-2 rounded-xl transition-all transform hover:scale-110 close-modal">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="space-y-6">
+      <!-- کارت چالش روزانه -->
+      <div id="dailyChallenge" class="premium-glass p-4 rounded-2xl border border-cyan-500/20 relative overflow-hidden">
+        <div class="absolute top-2 left-2">
+          <span class="bg-cyan-500 text-white px-2 py-1 rounded-full text-xs font-semibold">امروز</span>
+        </div>
+        
+        <div class="text-center">
+          <h4 id="challengeTitle" class="text-white font-bold text-lg mb-2">چالش روزانه</h4>
+          <p id="challengeDescription" class="text-white/80 text-sm mb-4 leading-relaxed"></p>
+          
+          <div class="flex justify-between items-center text-sm">
+            <span id="challengeDifficulty" class="text-cyan-300 flex items-center gap-1">
+              <i class="fas fa-signal"></i>
+              سطح: متوسط
+            </span>
+            <span id="challengeReward" class="text-amber-300 flex items-center gap-1">
+              <i class="fas fa-trophy"></i>
+              ۱۵۰ امتیاز
+            </span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- پیشرفت چالش -->
+      <div id="challengeProgress" class="premium-glass p-4 rounded-2xl border border-cyan-500/20 hidden">
+        <div class="flex justify-between items-center mb-3">
+          <span class="text-white font-semibold">پیشرفت چالش:</span>
+          <span class="text-cyan-300 font-bold" id="progressPercent">۰٪</span>
+        </div>
+        
+        <div class="w-full bg-white/10 rounded-full h-3 mb-2">
+          <div id="progressBar" class="bg-gradient-to-r from-cyan-500 to-blue-600 h-3 rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
+        </div>
+        
+        <div class="text-white/60 text-xs text-center">
+          <span id="progressText">در حال شروع چالش...</span>
+        </div>
+      </div>
+      
+      <!-- کنترل‌های چالش -->
+      <div class="grid grid-cols-2 gap-3">
+        <button id="startChallenge" class="premium-glass bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white py-3 rounded-2xl transition-all transform hover:scale-105 flex items-center justify-center gap-2 font-semibold">
+          <i class="fas fa-play"></i>
+          شروع چالش
+        </button>
+        
+        <button id="newChallenge" class="premium-glass bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white py-3 rounded-2xl transition-all transform hover:scale-105 flex items-center justify-center gap-2 font-semibold">
+          <i class="fas fa-sync-alt"></i>
+          چالش جدید
+        </button>
+      </div>
+      
+      <!-- آمار چالش‌ها -->
+      <div class="premium-glass p-4 rounded-2xl border border-cyan-500/20">
+        <h4 class="text-white font-semibold mb-3 flex items-center gap-2">
+          <i class="fas fa-chart-line text-cyan-400"></i>
+          آمار چالش‌های شما
+        </h4>
+        
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div>
+            <div class="text-cyan-300 font-bold text-lg" id="completedChallenges">۰</div>
+            <div class="text-white/60 text-xs">تکمیل شده</div>
+          </div>
+          <div>
+            <div class="text-amber-300 font-bold text-lg" id="totalPoints">۰</div>
+            <div class="text-white/60 text-xs">امتیاز کل</div>
+          </div>
+          <div>
+            <div class="text-emerald-300 font-bold text-lg" id="streakDays">۰</div>
+            <div class="text-white/60 text-xs">روز متوالی</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- مودال دفترچه یادداشت پیشرفته -->
+<div id="notebookModal" class="fixed inset-0 bg-black/60 backdrop-blur-xl hidden z-50 flex items-center justify-center p-4">
+  <div class="premium-glass rounded-3xl p-6 max-w-4xl w-full border border-emerald-500/30 premium-slide-in">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-white font-bold text-xl flex items-center gap-3">
+        <i class="fas fa-book text-emerald-400 premium-float"></i>
+        دفترچه یادداشت پیشرفته
+      </h3>
+      <button class="premium-glass text-white/70 hover:text-white p-2 rounded-xl transition-all transform hover:scale-110 close-modal">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- بخش ایجاد یادداشت جدید -->
+      <div class="space-y-4">
+        <div class="premium-glass p-4 rounded-2xl border border-emerald-500/20">
+          <h4 class="text-emerald-300 font-bold mb-3">📝 یادداشت جدید</h4>
+          
+          <div class="space-y-3">
+            <div>
+              <input type="text" id="noteTitle" placeholder="عنوان یادداشت..." class="w-full premium-glass border-2 border-emerald-500/30 text-white rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400 placeholder-white/50">
+            </div>
+            
+            <div>
+              <select id="noteCategory" class="w-full premium-glass border-2 border-emerald-500/30 text-white rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400">
+                <option value="general">📁 عمومی</option>
+                <option value="builds">🏗️ ساخت‌وساز</option>
+                <option value="redstone">🔴 رددستون</option>
+                <option value="farms">🚜 مزرعه‌ها</option>
+                <option value="resources">💎 منابع</option>
+                <option value="ideas">💡 ایده‌ها</option>
+              </select>
+            </div>
+            
+            <div>
+              <textarea id="noteContent" placeholder="متن یادداشت..." class="w-full h-32 premium-glass border-2 border-emerald-500/30 text-white rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400 placeholder-white/50 resize-none"></textarea>
+            </div>
+            
+            <button id="addNote" class="w-full premium-glass bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white py-3 rounded-xl transition-all transform hover:scale-105 font-semibold">
+              <i class="fas fa-plus mr-2"></i>
+              افزودن یادداشت
+            </button>
+          </div>
+        </div>
+        
+        <!-- آمار یادداشت‌ها -->
+        <div class="premium-glass p-4 rounded-2xl border border-emerald-500/20">
+          <h4 class="text-emerald-300 font-bold mb-3">📊 آمار یادداشت‌ها</h4>
+          <div class="space-y-2 text-white text-sm">
+            <div class="flex justify-between">
+              <span>کل یادداشت‌ها:</span>
+              <span class="text-emerald-300" id="totalNotes">۰</span>
+            </div>
+            <div class="flex justify-between">
+              <span>یادداشت امروز:</span>
+              <span class="text-cyan-300" id="todayNotes">۰</span>
+            </div>
+            <div class="flex justify-between">
+              <span>آخرین ویرایش:</span>
+              <span class="text-amber-300" id="lastEdit">-</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- لیست یادداشت‌ها -->
+      <div class="lg:col-span-2">
+        <div class="flex justify-between items-center mb-4">
+          <h4 class="text-white font-semibold">یادداشت‌های شما</h4>
+          <div class="flex gap-2">
+            <input type="text" placeholder="جستجو..." class="premium-glass text-white rounded-xl px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 placeholder-white/50">
+            <button class="premium-glass text-white p-2 rounded-xl hover:bg-white/20 transition-colors">
+              <i class="fas fa-sort"></i>
+            </button>
+          </div>
+        </div>
+        
+        <div id="notesList" class="space-y-3 max-h-96 overflow-y-auto">
+          <!-- لیست یادداشت‌ها -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- مودال آزمون حرفه‌ای -->
+<div id="quizModal" class="fixed inset-0 bg-black/60 backdrop-blur-xl hidden z-50 flex items-center justify-center p-4">
+  <div class="premium-glass rounded-3xl p-6 max-w-2xl w-full border border-purple-500/30 premium-slide-in">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-white font-bold text-xl flex items-center gap-3">
+        <i class="fas fa-graduation-cap text-purple-400 premium-float"></i>
+        آزمون حرفه‌ای ماینکرفت
+      </h3>
+      <button class="premium-glass text-white/70 hover:text-white p-2 rounded-xl transition-all transform hover:scale-110 close-modal">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div id="quizContent" class="space-y-6">
+      <!-- وضعیت آزمون -->
+      <div class="flex justify-between items-center mb-4">
+        <div class="text-white/70 text-sm">
+          سوال <span id="currentQuestion">۱</span> از <span id="totalQuestions">۵</span>
+        </div>
+        <div class="text-cyan-300 font-semibold">
+          امتیاز: <span id="currentScore">۰</span>
+        </div>
+      </div>
+      
+      <!-- سوال آزمون -->
+      <div id="quizQuestion" class="premium-glass p-6 rounded-2xl border border-purple-500/20 text-white text-center text-lg font-semibold">
+        <!-- سوال آزمون -->
+      </div>
+      
+      <!-- گزینه‌های پاسخ -->
+      <div id="quizOptions" class="grid grid-cols-1 gap-3">
+        <!-- گزینه‌های پاسخ -->
+      </div>
+      
+      <!-- نتیجه آزمون -->
+      <div id="quizResult" class="hidden text-center">
+        <div class="premium-glass p-6 rounded-2xl border border-purple-500/20">
+          <i class="fas fa-trophy text-4xl text-amber-400 mb-4"></i>
+          <div id="quizScore" class="text-2xl font-bold text-cyan-300 mb-2"></div>
+          <div id="quizMessage" class="text-white/80 mb-4"></div>
+          
+          <div class="grid grid-cols-2 gap-3 mt-4">
+            <button id="restartQuiz" class="premium-glass bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white py-3 rounded-xl transition-all transform hover:scale-105">
+              آزمون مجدد
+            </button>
+            <button class="premium-glass bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white py-3 rounded-xl transition-all transform hover:scale-105 close-modal">
+              اتمام آزمون
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- دکمه سوال بعدی -->
+      <button id="nextQuestion" class="w-full premium-glass bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white py-4 rounded-2xl transition-all transform hover:scale-105 font-semibold hidden">
+        <i class="fas fa-arrow-right ml-2"></i>
+        سوال بعدی
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- سیستم نوتیفیکیشن پیشرفته -->
+<div id="notificationContainer" class="fixed top-20 right-4 z-50 space-y-3 max-w-sm"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
+
+<!-- [moved-to: app.js] <script> ... </script> -->
+<!-- 🔹 دکمه باز کردن مودال بازخورد -->
+<button id="openFeedback" 
+        class="premium-glass text-white p-3 rounded-2xl hover:bg-white/20 transition-all duration-300 transform hover:scale-110 fixed bottom-6 right-6 z-50">
+  <i class="fas fa-comment-dots"></i>
+</button>
+
+<!-- 🔹 مودال بازخورد -->
+<div id="feedbackModal" 
+     class="hidden fixed inset-0 bg-black/60 backdrop-blur-xl z-[9999] flex items-center justify-center p-4">
+  <div class="premium-glass rounded-3xl p-6 max-w-md w-full border border-cyan-500/30 premium-slide-in relative">
+    
+    <!-- عنوان -->
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-white font-bold text-xl flex items-center gap-2">
+        <i class="fas fa-comment-dots text-cyan-400"></i>
+        ارسال بازخورد
+      </h3>
+      <button id="closeFeedback" 
+              class="premium-glass text-white/70 hover:text-white p-2 rounded-xl transition-all transform hover:scale-110">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <!-- فرم بازخورد -->
+    <form id="feedbackForm" class="space-y-3">
+      <input type="text" id="name" placeholder="نام شما" 
+             class="premium-glass p-3 rounded-xl w-full text-white placeholder-white/60">
+      <input type="email" id="email" placeholder="ایمیل شما" 
+             class="premium-glass p-3 rounded-xl w-full text-white placeholder-white/60">
+      <textarea id="message" placeholder="بازخورد شما..." 
+                class="premium-glass p-3 rounded-xl w-full text-white placeholder-white/60 h-32"></textarea>
+
+      <button type="submit" 
+              class="premium-glass bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white p-3 rounded-xl w-full transition-all transform hover:scale-105 flex items-center justify-center gap-2">
+        <i class="fas fa-paper-plane"></i>
+        ارسال بازخورد
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- 🔹 اسکریپت EmailJS -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<!-- [moved-to: app.js] <script> ... </script> -->
+<!-- [moved-to: app.js] <script> ... </script> -->
+<!-- [moved-to: app.js] <script> ... </script> -->
+</body>
+</html>
